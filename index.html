@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lysosomal Rejuvenation Atlas — HSC Aging Reversal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Jost:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --surface-alt: #F5F3EE;
+  --border: #E8E4DC;
+  --border-strong: #D4CFC5;
+  --text: #2C2A25;
+  --text-secondary: #6B6760;
+  --text-tertiary: #9B9690;
+  --accent: #8B5A3C;
+  --accent-light: #C4956E;
+  --accent-bg: #FDF6F0;
+  --lyso-purple: #6B4C8A;
+  --lyso-purple-light: #E8DDF0;
+  --lyso-purple-bg: #F8F4FC;
+  --mito-teal: #2D7D6F;
+  --mito-teal-light: #D1EDE8;
+  --danger: #B8443A;
+  --danger-light: #F8E8E6;
+  --success: #3D7A4A;
+  --success-light: #E4F0E7;
+  --blue: #3B6B8A;
+  --blue-light: #E0EDF5;
+  --gold: #9A7B2E;
+  --gold-light: #FBF5E4;
+  --font-display: 'Alegreya', Georgia, serif;
+  --font-body: 'Jost', 'Helvetica Neue', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --shadow-sm: 0 1px 3px rgba(44,42,37,0.06);
+  --shadow-md: 0 4px 12px rgba(44,42,37,0.08);
+  --shadow-lg: 0 8px 30px rgba(44,42,37,0.10);
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === HEADER === */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 28px 0 24px;
+  text-align: center;
+}
+.site-header h1 {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--lyso-purple);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.site-header .subtitle {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+.site-header .paper-ref {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  margin-top: 8px;
+  letter-spacing: 0.03em;
+}
+
+/* === NAV TABS === */
+.tab-nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  padding: 0 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.tab-btn {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: none;
+  border: none;
+  padding: 13px 18px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+.tab-btn:hover { color: var(--lyso-purple); }
+.tab-btn.active {
+  color: var(--lyso-purple);
+  border-bottom-color: var(--lyso-purple);
+  font-weight: 600;
+}
+
+/* === MAIN === */
+.main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 60px; }
+.tab-panel { display: none; animation: fadeUp 0.35s ease; }
+.tab-panel.active { display: block; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+/* === TYPOGRAPHY === */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.section-lead {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-bottom: 28px;
+  max-width: 680px;
+  line-height: 1.7;
+}
+
+/* === CARDS === */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s;
+}
+.card:hover { box-shadow: var(--shadow-md); }
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text);
+}
+.card-sm { padding: 18px; }
+
+/* === GRID === */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 768px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+/* === STAT CARDS === */
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+}
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+.stat-note {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+/* === TAGS === */
+.tag {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 100px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tag-purple { background: var(--lyso-purple-light); color: var(--lyso-purple); }
+.tag-teal { background: var(--mito-teal-light); color: var(--mito-teal); }
+.tag-danger { background: var(--danger-light); color: var(--danger); }
+.tag-success { background: var(--success-light); color: var(--success); }
+.tag-blue { background: var(--blue-light); color: var(--blue); }
+.tag-gold { background: var(--gold-light); color: var(--gold); }
+
+/* === SVG DIAGRAMS === */
+.diagram-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+}
+.diagram-container svg { display: block; margin: 0 auto; }
+.diagram-caption {
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+  margin-top: 12px;
+  font-style: italic;
+}
+
+/* === CHART CONTAINER === */
+.chart-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.chart-wrap canvas { max-height: 340px; }
+.chart-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+/* === TABLE === */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.data-table th {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border-strong);
+  background: var(--surface-alt);
+}
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+.data-table tr:hover td { background: var(--surface-alt); }
+
+/* === PATHWAY NODE (interactive) === */
+.pathway-node {
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.pathway-node:hover { filter: brightness(1.08); }
+.pathway-node.selected { filter: drop-shadow(0 0 6px rgba(107,76,138,0.5)); }
+
+/* === FILTER BAR === */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.filter-btn {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn:hover, .filter-btn.active {
+  background: var(--lyso-purple);
+  color: white;
+  border-color: var(--lyso-purple);
+}
+
+/* === SLIDER === */
+.slider-group { margin-bottom: 16px; }
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  margin-bottom: 4px;
+}
+.slider-label span:first-child { font-weight: 500; }
+.slider-label span:last-child { font-family: var(--font-mono); font-size: 0.78rem; color: var(--lyso-purple); font-weight: 500; }
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--lyso-purple);
+  cursor: pointer;
+  border: 3px solid white;
+  box-shadow: var(--shadow-sm);
+}
+
+/* === PRESET BUTTONS === */
+.preset-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.preset-btn {
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.preset-btn:hover { border-color: var(--lyso-purple); color: var(--lyso-purple); }
+.preset-btn.active { background: var(--lyso-purple); color: white; border-color: var(--lyso-purple); }
+
+/* === DETAIL PANEL === */
+.detail-panel {
+  background: var(--lyso-purple-bg);
+  border: 1px solid var(--lyso-purple-light);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-top: 16px;
+}
+.detail-panel h4 {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--lyso-purple);
+  margin-bottom: 8px;
+}
+
+/* === EVIDENCE BAR === */
+.evidence-bar-wrap { margin-bottom: 12px; }
+.evidence-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  margin-bottom: 3px;
+}
+.evidence-bar-track {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.evidence-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+/* === REFERENCES === */
+.ref-list { list-style: none; counter-reset: ref; }
+.ref-list li {
+  counter-increment: ref;
+  padding: 12px 0 12px 40px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.84rem;
+  position: relative;
+  line-height: 1.6;
+}
+.ref-list li::before {
+  content: counter(ref) ".";
+  position: absolute;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--lyso-purple);
+  font-weight: 500;
+}
+.ref-list a { color: var(--blue); text-decoration: none; }
+.ref-list a:hover { text-decoration: underline; }
+
+/* === FOOTER === */
+.site-footer {
+  text-align: center;
+  padding: 32px 20px;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  border-top: 1px solid var(--border);
+  margin-top: 40px;
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>Lysosomal Rejuvenation Atlas</h1>
+  <div class="subtitle">Reversing Lysosome Dysfunction to Restore Youthful Hematopoietic Stem Cells</div>
+  <div class="paper-ref">Arif, Qiu et al. · Cell Stem Cell 32(12):1904–1922 · 2025 · Ghaffari Lab, Mt. Sinai</div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="overview">Overview</button>
+  <button class="tab-btn" data-tab="lysosome">Lysosome Biology</button>
+  <button class="tab-btn" data-tab="cascade">Aging Cascade</button>
+  <button class="tab-btn" data-tab="intervention">v-ATPase Intervention</button>
+  <button class="tab-btn" data-tab="network">Pathway Network</button>
+  <button class="tab-btn" data-tab="strategies">Rejuvenation Arena</button>
+  <button class="tab-btn" data-tab="predictor">Dysfunction Estimator</button>
+  <button class="tab-btn" data-tab="references">References</button>
+</nav>
+
+<main class="main">
+
+<!-- ===================== OVERVIEW ===================== -->
+<section class="tab-panel active" id="tab-overview">
+  <h2 class="section-title">The Lysosome–HSC Aging Axis</h2>
+  <p class="section-lead">Hematopoietic stem cells sustain lifelong blood production, but aging cripples them — driving clonal hematopoiesis, myeloid skewing, and immune decline. A landmark 2025 study reveals that lysosomal dysfunction is not a passive bystander but an active driver of HSC aging — and reversing it restores youthful function.</p>
+
+  <div class="grid-4">
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--lyso-purple)">8×</div>
+      <div class="stat-label">Repopulation Boost</div>
+      <div class="stat-note">Old HSCs after v-ATPase inhibition</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--danger)">↑ pH</div>
+      <div class="stat-label">Hyperacidic</div>
+      <div class="stat-note">Aged lysosomes too acidic</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--mito-teal)">mtDNA</div>
+      <div class="stat-label">Leakage → cGAS</div>
+      <div class="stat-note">Damaged lysosomes fail to clear</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--success)">Restored</div>
+      <div class="stat-label">Self-Renewal</div>
+      <div class="stat-note">Epigenetic + metabolic homeostasis</div>
+    </div>
+  </div>
+
+  <!-- Central thesis diagram -->
+  <div class="diagram-container" style="margin-top:24px">
+    <svg viewBox="0 0 900 280" width="900" height="280" xmlns="http://www.w3.org/2000/svg">
+      <!-- Young HSC -->
+      <g transform="translate(80,140)">
+        <circle r="50" fill="#E4F0E7" stroke="#3D7A4A" stroke-width="2"/>
+        <circle r="16" cx="-12" cy="-8" fill="#D1EDE8" stroke="#2D7D6F" stroke-width="1.5" opacity="0.8"/>
+        <circle r="10" cx="14" cy="10" fill="#D1EDE8" stroke="#2D7D6F" stroke-width="1.5" opacity="0.8"/>
+        <circle r="8" cx="-8" cy="18" fill="#E8DDF0" stroke="#6B4C8A" stroke-width="1.5" opacity="0.9"/>
+        <circle r="7" cx="20" cy="-12" fill="#E8DDF0" stroke="#6B4C8A" stroke-width="1.5" opacity="0.9"/>
+        <text y="72" text-anchor="middle" font-family="Alegreya" font-size="14" font-weight="600" fill="#3D7A4A">Young HSC</text>
+        <text y="88" text-anchor="middle" font-family="Jost" font-size="10" fill="#6B6760">Balanced lysosomes</text>
+      </g>
+      <!-- Arrow 1 -->
+      <g transform="translate(155,130)">
+        <line x1="0" y1="10" x2="100" y2="10" stroke="#B8443A" stroke-width="2" stroke-dasharray="6,4"/>
+        <polygon points="100,10 90,4 90,16" fill="#B8443A"/>
+        <text x="50" y="0" text-anchor="middle" font-family="Jost" font-size="10" fill="#B8443A" font-weight="600">AGING</text>
+      </g>
+      <!-- Old HSC -->
+      <g transform="translate(330,140)">
+        <circle r="50" fill="#F8E8E6" stroke="#B8443A" stroke-width="2"/>
+        <circle r="20" cx="-10" cy="-5" fill="#F3D4D1" stroke="#B8443A" stroke-width="1.5" opacity="0.9"/>
+        <text x="-10" y="-1" text-anchor="middle" font-family="Jost" font-size="8" fill="#B8443A" font-weight="600">H⁺H⁺</text>
+        <circle r="14" cx="16" cy="12" fill="#F3D4D1" stroke="#B8443A" stroke-width="1.5" opacity="0.9"/>
+        <text x="16" y="15" text-anchor="middle" font-family="Jost" font-size="7" fill="#B8443A">H⁺</text>
+        <!-- Leaked mtDNA squiggles -->
+        <path d="M30,-15 Q38,-25 35,-35" stroke="#2D7D6F" stroke-width="1.5" fill="none" stroke-dasharray="3,2"/>
+        <path d="M-30,20 Q-40,28 -38,38" stroke="#2D7D6F" stroke-width="1.5" fill="none" stroke-dasharray="3,2"/>
+        <text x="-38" y="50" font-family="Jost" font-size="8" fill="#2D7D6F">mtDNA</text>
+        <text y="72" text-anchor="middle" font-family="Alegreya" font-size="14" font-weight="600" fill="#B8443A">Aged HSC</text>
+        <text y="88" text-anchor="middle" font-family="Jost" font-size="10" fill="#6B6760">Hyperacidic, damaged</text>
+      </g>
+      <!-- Arrow 2: v-ATPase inhibition -->
+      <g transform="translate(405,110)">
+        <line x1="0" y1="30" x2="120" y2="30" stroke="#6B4C8A" stroke-width="2.5"/>
+        <polygon points="120,30 110,24 110,36" fill="#6B4C8A"/>
+        <rect x="20" y="6" width="80" height="20" rx="10" fill="#6B4C8A"/>
+        <text x="60" y="20" text-anchor="middle" font-family="Jost" font-size="9" fill="white" font-weight="600">v-ATPase inh.</text>
+        <text x="60" y="54" text-anchor="middle" font-family="Jost" font-size="9" fill="#6B4C8A" font-weight="500">Bafilomycin A1</text>
+      </g>
+      <!-- Rejuvenated HSC -->
+      <g transform="translate(600,140)">
+        <circle r="50" fill="#F8F4FC" stroke="#6B4C8A" stroke-width="2.5"/>
+        <circle r="14" cx="-12" cy="-8" fill="#E8DDF0" stroke="#6B4C8A" stroke-width="1.5"/>
+        <circle r="10" cx="14" cy="10" fill="#E8DDF0" stroke="#6B4C8A" stroke-width="1.5"/>
+        <circle r="12" cx="-5" cy="15" fill="#D1EDE8" stroke="#2D7D6F" stroke-width="1.5"/>
+        <circle r="9" cx="18" cy="-14" fill="#D1EDE8" stroke="#2D7D6F" stroke-width="1.5"/>
+        <!-- Sparkle -->
+        <text x="35" y="-35" font-size="16">✨</text>
+        <text y="72" text-anchor="middle" font-family="Alegreya" font-size="14" font-weight="600" fill="#6B4C8A">Rejuvenated HSC</text>
+        <text y="88" text-anchor="middle" font-family="Jost" font-size="10" fill="#6B6760">8× repopulation capacity</text>
+      </g>
+      <!-- Outcomes arrow -->
+      <g transform="translate(670,100)">
+        <line x1="0" y1="40" x2="90" y2="-10" stroke="#3D7A4A" stroke-width="1.5"/>
+        <line x1="0" y1="40" x2="90" y2="40" stroke="#3D7A4A" stroke-width="1.5"/>
+        <line x1="0" y1="40" x2="90" y2="90" stroke="#3D7A4A" stroke-width="1.5"/>
+        <text x="100" y="-6" font-family="Jost" font-size="10" fill="#3D7A4A" font-weight="500">↓ Inflammation</text>
+        <text x="100" y="44" font-family="Jost" font-size="10" fill="#3D7A4A" font-weight="500">↓ cGAS-STING</text>
+        <text x="100" y="94" font-family="Jost" font-size="10" fill="#3D7A4A" font-weight="500">↑ Self-renewal</text>
+      </g>
+    </svg>
+    <div class="diagram-caption">Figure 1. The lysosomal rejuvenation paradigm: v-ATPase inhibition converts aged, dysfunctional HSCs into functionally youthful cells with 8-fold improved repopulation capacity.</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">🔬 Key Discovery</div>
+      <p style="font-size:0.9rem;color:var(--text-secondary)">Lysosomes in aged HSCs are not merely worn out — they are <strong>hyperactivated</strong>. Aberrant vacuolar ATPase (v-ATPase) activity drives excessive acidification, leading to lysosomal membrane damage, impaired mitochondrial DNA clearance, and chronic cGAS-STING inflammatory signaling. Pharmacological suppression of hyperactivated lysosomes with Bafilomycin A1 ex vivo restores metabolic and epigenetic homeostasis, boosting in vivo repopulation by over 8-fold.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">🧬 Clinical Implications</div>
+      <p style="font-size:0.9rem;color:var(--text-secondary)">This work establishes lysosomes as a <strong>druggable target</strong> for HSC rejuvenation. Potential applications include: improving bone marrow transplant outcomes in elderly patients, reducing clonal hematopoiesis of indeterminate potential (CHIP), mitigating age-related immune decline (immunosenescence), and developing ex vivo HSC conditioning protocols for regenerative medicine.</p>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top:4px">
+    <div class="chart-wrap">
+      <div class="chart-title">HSC Repopulation Capacity by Age & Treatment</div>
+      <canvas id="chartRepopulation"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Lysosomal Dysfunction Markers in Aged HSCs</div>
+      <canvas id="chartDysfunction"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LYSOSOME BIOLOGY ===================== -->
+<section class="tab-panel" id="tab-lysosome">
+  <h2 class="section-title">Lysosome Biology in Stem Cells</h2>
+  <p class="section-lead">Far from simple recycling bins, lysosomes are dynamic signaling hubs that control stem cell fate, metabolism, and quiescence. In HSCs, lysosomal activity is tightly calibrated — a balance that breaks down catastrophically with age.</p>
+
+  <!-- Lysosome structure SVG -->
+  <div class="diagram-container">
+    <svg viewBox="0 0 880 380" width="880" height="380" xmlns="http://www.w3.org/2000/svg">
+      <!-- Lysosome membrane -->
+      <ellipse cx="200" cy="190" rx="130" ry="120" fill="#F8F4FC" stroke="#6B4C8A" stroke-width="3"/>
+      <!-- Inner lumen - acidic -->
+      <ellipse cx="200" cy="190" rx="110" ry="100" fill="#E8DDF0" opacity="0.5"/>
+      <!-- v-ATPase pumps on membrane -->
+      <g transform="translate(95,100)">
+        <rect x="-6" y="-12" width="12" height="24" rx="3" fill="#6B4C8A" opacity="0.8"/>
+        <text x="0" y="-16" text-anchor="middle" font-family="Jost" font-size="8" fill="#6B4C8A" font-weight="600">V₀V₁</text>
+        <text x="0" y="40" text-anchor="middle" font-family="Jost" font-size="7" fill="#6B4C8A">H⁺→</text>
+      </g>
+      <g transform="translate(120,82)">
+        <rect x="-5" y="-10" width="10" height="20" rx="3" fill="#6B4C8A" opacity="0.7"/>
+      </g>
+      <!-- LAMP proteins -->
+      <g transform="translate(280,95)">
+        <rect x="-4" y="-15" width="8" height="30" rx="4" fill="#C4956E" opacity="0.8"/>
+        <text x="14" y="-5" font-family="Jost" font-size="8" fill="#8B5A3C" font-weight="500">LAMP1</text>
+      </g>
+      <g transform="translate(300,120)">
+        <rect x="-4" y="-15" width="8" height="30" rx="4" fill="#C4956E" opacity="0.8"/>
+        <text x="14" y="-5" font-family="Jost" font-size="8" fill="#8B5A3C" font-weight="500">LAMP2A</text>
+      </g>
+      <!-- Cathepsins inside -->
+      <circle cx="170" cy="170" r="8" fill="#B8443A" opacity="0.4"/>
+      <text x="170" y="173" text-anchor="middle" font-family="Jost" font-size="6" fill="#B8443A" font-weight="600">CatB</text>
+      <circle cx="220" cy="200" r="8" fill="#B8443A" opacity="0.4"/>
+      <text x="220" y="203" text-anchor="middle" font-family="Jost" font-size="6" fill="#B8443A" font-weight="600">CatD</text>
+      <circle cx="190" cy="230" r="7" fill="#B8443A" opacity="0.4"/>
+      <text x="190" y="233" text-anchor="middle" font-family="Jost" font-size="6" fill="#B8443A" font-weight="600">CatL</text>
+      <!-- pH indicator -->
+      <text x="200" y="160" text-anchor="middle" font-family="IBM Plex Mono" font-size="16" fill="#6B4C8A" font-weight="500">pH 4.5–5.0</text>
+      <text x="200" y="178" text-anchor="middle" font-family="Jost" font-size="9" fill="#6B4C8A">Acidic lumen</text>
+      <!-- Label -->
+      <text x="200" y="335" text-anchor="middle" font-family="Alegreya" font-size="16" font-weight="600" fill="#6B4C8A">Lysosome Structure</text>
+
+      <!-- Right: Functions list -->
+      <g transform="translate(420,45)">
+        <text font-family="Alegreya" font-size="15" font-weight="600" fill="#2C2A25">Core Functions in HSCs</text>
+        
+        <g transform="translate(0,30)">
+          <rect width="420" height="44" rx="6" fill="#F8F4FC" stroke="#E8DDF0" stroke-width="1"/>
+          <circle cx="22" cy="22" r="14" fill="#6B4C8A" opacity="0.15"/>
+          <text x="22" y="27" text-anchor="middle" font-size="14">🔄</text>
+          <text x="46" y="18" font-family="Jost" font-size="11" font-weight="600" fill="#2C2A25">Macroautophagy</text>
+          <text x="46" y="33" font-family="Jost" font-size="9" fill="#6B6760">Bulk degradation of damaged organelles via autophagosomes</text>
+        </g>
+        <g transform="translate(0,82)">
+          <rect width="420" height="44" rx="6" fill="#F8F4FC" stroke="#E8DDF0" stroke-width="1"/>
+          <circle cx="22" cy="22" r="14" fill="#6B4C8A" opacity="0.15"/>
+          <text x="22" y="27" text-anchor="middle" font-size="14">🎯</text>
+          <text x="46" y="18" font-family="Jost" font-size="11" font-weight="600" fill="#2C2A25">Chaperone-Mediated Autophagy (CMA)</text>
+          <text x="46" y="33" font-family="Jost" font-size="9" fill="#6B6760">Selective protein import via LAMP2A + KFERQ motif → quality control</text>
+        </g>
+        <g transform="translate(0,134)">
+          <rect width="420" height="44" rx="6" fill="#D1EDE8" stroke="#2D7D6F" stroke-width="1" opacity="0.5"/>
+          <circle cx="22" cy="22" r="14" fill="#2D7D6F" opacity="0.15"/>
+          <text x="22" y="27" text-anchor="middle" font-size="14">⚡</text>
+          <text x="46" y="18" font-family="Jost" font-size="11" font-weight="600" fill="#2C2A25">mTORC1 Signaling Hub</text>
+          <text x="46" y="33" font-family="Jost" font-size="9" fill="#6B6760">Nutrient sensing from lysosomal surface → growth/quiescence decision</text>
+        </g>
+        <g transform="translate(0,186)">
+          <rect width="420" height="44" rx="6" fill="#FDF6F0" stroke="#C4956E" stroke-width="1" opacity="0.5"/>
+          <circle cx="22" cy="22" r="14" fill="#8B5A3C" opacity="0.15"/>
+          <text x="22" y="27" text-anchor="middle" font-size="14">🧬</text>
+          <text x="46" y="18" font-family="Jost" font-size="11" font-weight="600" fill="#2C2A25">Mitochondrial DNA Processing</text>
+          <text x="46" y="33" font-family="Jost" font-size="9" fill="#6B6760">Degradation of cytoplasmic mtDNA fragments → prevents cGAS activation</text>
+        </g>
+        <g transform="translate(0,238)">
+          <rect width="420" height="44" rx="6" fill="#E4F0E7" stroke="#3D7A4A" stroke-width="1" opacity="0.5"/>
+          <circle cx="22" cy="22" r="14" fill="#3D7A4A" opacity="0.15"/>
+          <text x="22" y="27" text-anchor="middle" font-size="14">💤</text>
+          <text x="46" y="18" font-family="Jost" font-size="11" font-weight="600" fill="#2C2A25">Quiescence Maintenance</text>
+          <text x="46" y="33" font-family="Jost" font-size="9" fill="#6B6760">Low lysosomal activity (MMP-low) = dormant, long-term repopulating HSC</text>
+        </g>
+      </g>
+    </svg>
+    <div class="diagram-caption">Figure 2. Lysosome structure and core functions in HSC homeostasis. v-ATPase proton pump maintains luminal pH; LAMP proteins mediate CMA; lysosomal surface hosts mTORC1 signaling.</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">MMP Heterogeneity</div>
+      <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:12px">HSCs are heterogeneous in their mitochondrial membrane potential (MMP). <strong>MMP-low HSCs</strong> represent the most primitive, quiescent, long-term repopulating fraction. These cells have characteristically low lysosomal activity — "sluggish lysosomes" — which paradoxically maintains their stemness by limiting mTOR signaling and preserving metabolic dormancy.</p>
+      <div class="tag tag-purple" style="margin-right:6px">MMP-low = Dormant</div>
+      <div class="tag tag-danger">MMP-high = Activated</div>
+    </div>
+    <div class="card">
+      <div class="card-title">TFEB: Master Lysosomal Regulator</div>
+      <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:12px">Transcription Factor EB (TFEB) is the master regulator of lysosomal biogenesis. When mTORC1 is active on the lysosomal surface, it phosphorylates TFEB, keeping it cytoplasmic and inactive. Lysosomal stress or starvation inactivates mTORC1, allowing TFEB nuclear translocation → upregulation of 300+ lysosomal/autophagy genes. In aged HSCs, this regulatory circuit is dysregulated.</p>
+      <div class="tag tag-teal" style="margin-right:6px">TFEB → Lysosomal Genes</div>
+      <div class="tag tag-gold">mTORC1 ⊣ TFEB</div>
+    </div>
+  </div>
+
+  <div class="chart-wrap" style="margin-top:4px">
+    <div class="chart-title">Lysosomal Gene Expression: Young vs Aged HSCs</div>
+    <canvas id="chartLysoGenes"></canvas>
+  </div>
+</section>
+
+<!-- ===================== AGING CASCADE ===================== -->
+<section class="tab-panel" id="tab-cascade">
+  <h2 class="section-title">The Lysosomal Aging Cascade</h2>
+  <p class="section-lead">How do healthy lysosomes become agents of destruction? The cascade unfolds in six stages, from initial hyperactivation to systemic immune decline. Each stage amplifies the next, creating a vicious cycle that accelerates HSC aging.</p>
+
+  <div class="diagram-container">
+    <svg viewBox="0 0 900 480" width="900" height="480" xmlns="http://www.w3.org/2000/svg">
+      <!-- Stage 1: Hyperactivation -->
+      <g transform="translate(30,30)">
+        <rect width="240" height="110" rx="8" fill="#F8F4FC" stroke="#6B4C8A" stroke-width="2"/>
+        <rect width="240" height="26" rx="8" fill="#6B4C8A"/>
+        <text x="120" y="18" text-anchor="middle" font-family="Jost" font-size="11" fill="white" font-weight="600">① v-ATPase Hyperactivation</text>
+        <text x="16" y="48" font-family="Jost" font-size="10" fill="#2C2A25">• Increased V₀V₁ complex assembly</text>
+        <text x="16" y="64" font-family="Jost" font-size="10" fill="#2C2A25">• Excessive proton pumping</text>
+        <text x="16" y="80" font-family="Jost" font-size="10" fill="#2C2A25">• pH drops below normal range</text>
+        <text x="16" y="96" font-family="Jost" font-size="10" fill="#B8443A" font-weight="500">→ Lysosomes become hyperacidic</text>
+      </g>
+      <!-- Arrow -->
+      <path d="M270,85 L310,85" stroke="#6B4C8A" stroke-width="2" marker-end="url(#arrowPurple)"/>
+      
+      <!-- Stage 2: Damage -->
+      <g transform="translate(320,30)">
+        <rect width="240" height="110" rx="8" fill="#F8E8E6" stroke="#B8443A" stroke-width="2"/>
+        <rect width="240" height="26" rx="8" fill="#B8443A"/>
+        <text x="120" y="18" text-anchor="middle" font-family="Jost" font-size="11" fill="white" font-weight="600">② Lysosomal Membrane Damage</text>
+        <text x="16" y="48" font-family="Jost" font-size="10" fill="#2C2A25">• Membrane permeabilization (LMP)</text>
+        <text x="16" y="64" font-family="Jost" font-size="10" fill="#2C2A25">• Cathepsin leakage to cytoplasm</text>
+        <text x="16" y="80" font-family="Jost" font-size="10" fill="#2C2A25">• LAMP protein degradation</text>
+        <text x="16" y="96" font-family="Jost" font-size="10" fill="#B8443A" font-weight="500">→ Lysosomes depleted & damaged</text>
+      </g>
+      <!-- Arrow -->
+      <path d="M560,85 L600,85" stroke="#B8443A" stroke-width="2" marker-end="url(#arrowRed)"/>
+
+      <!-- Stage 3: mtDNA -->
+      <g transform="translate(610,30)">
+        <rect width="260" height="110" rx="8" fill="#D1EDE8" stroke="#2D7D6F" stroke-width="2" opacity="0.6"/>
+        <rect width="260" height="26" rx="8" fill="#2D7D6F"/>
+        <text x="130" y="18" text-anchor="middle" font-family="Jost" font-size="11" fill="white" font-weight="600">③ Impaired mtDNA Clearance</text>
+        <text x="16" y="48" font-family="Jost" font-size="10" fill="#2C2A25">• Mitophagy completion fails</text>
+        <text x="16" y="64" font-family="Jost" font-size="10" fill="#2C2A25">• Cytoplasmic mtDNA accumulates</text>
+        <text x="16" y="80" font-family="Jost" font-size="10" fill="#2C2A25">• Mitochondrial dysfunction amplifies</text>
+        <text x="16" y="96" font-family="Jost" font-size="10" fill="#2D7D6F" font-weight="500">→ mtDNA becomes danger signal</text>
+      </g>
+
+      <!-- Arrow down -->
+      <path d="M740,140 L740,180" stroke="#2D7D6F" stroke-width="2" marker-end="url(#arrowTeal)"/>
+
+      <!-- Stage 4: cGAS-STING -->
+      <g transform="translate(610,190)">
+        <rect width="260" height="110" rx="8" fill="#FBF5E4" stroke="#9A7B2E" stroke-width="2"/>
+        <rect width="260" height="26" rx="8" fill="#9A7B2E"/>
+        <text x="130" y="18" text-anchor="middle" font-family="Jost" font-size="11" fill="white" font-weight="600">④ cGAS-STING Activation</text>
+        <text x="16" y="48" font-family="Jost" font-size="10" fill="#2C2A25">• cGAS detects cytoplasmic mtDNA</text>
+        <text x="16" y="64" font-family="Jost" font-size="10" fill="#2C2A25">• 2'3'-cGAMP → STING activation</text>
+        <text x="16" y="80" font-family="Jost" font-size="10" fill="#2C2A25">• TBK1/IRF3 phosphorylation</text>
+        <text x="16" y="96" font-family="Jost" font-size="10" fill="#9A7B2E" font-weight="500">→ Type I interferon induction</text>
+      </g>
+      <!-- Arrow left -->
+      <path d="M610,245 L570,245" stroke="#9A7B2E" stroke-width="2" marker-end="url(#arrowGold)"/>
+
+      <!-- Stage 5: Inflammatory Programs -->
+      <g transform="translate(320,190)">
+        <rect width="240" height="110" rx="8" fill="#F8E8E6" stroke="#B8443A" stroke-width="2" opacity="0.7"/>
+        <rect width="240" height="26" rx="8" fill="#B8443A" opacity="0.85"/>
+        <text x="120" y="18" text-anchor="middle" font-family="Jost" font-size="11" fill="white" font-weight="600">⑤ Chronic Inflammation</text>
+        <text x="16" y="48" font-family="Jost" font-size="10" fill="#2C2A25">• ISG upregulation (IFN-stimulated)</text>
+        <text x="16" y="64" font-family="Jost" font-size="10" fill="#2C2A25">• NF-κB inflammatory programs</text>
+        <text x="16" y="80" font-family="Jost" font-size="10" fill="#2C2A25">• Epigenetic remodeling (H3K27me3↓)</text>
+        <text x="16" y="96" font-family="Jost" font-size="10" fill="#B8443A" font-weight="500">→ HSC exhaustion & myeloid bias</text>
+      </g>
+      <!-- Arrow left -->
+      <path d="M320,245 L280,245" stroke="#B8443A" stroke-width="2" marker-end="url(#arrowRed2)"/>
+
+      <!-- Stage 6: Functional Decline -->
+      <g transform="translate(30,190)">
+        <rect width="240" height="110" rx="8" fill="#E0EDF5" stroke="#3B6B8A" stroke-width="2"/>
+        <rect width="240" height="26" rx="8" fill="#3B6B8A"/>
+        <text x="120" y="18" text-anchor="middle" font-family="Jost" font-size="11" fill="white" font-weight="600">⑥ HSC Functional Decline</text>
+        <text x="16" y="48" font-family="Jost" font-size="10" fill="#2C2A25">• ↓ Repopulation capacity (>8×)</text>
+        <text x="16" y="64" font-family="Jost" font-size="10" fill="#2C2A25">• ↓ Self-renewal, ↑ myeloid skewing</text>
+        <text x="16" y="80" font-family="Jost" font-size="10" fill="#2C2A25">• Clonal hematopoiesis (CHIP)</text>
+        <text x="16" y="96" font-family="Jost" font-size="10" fill="#3B6B8A" font-weight="500">→ Immunosenescence, malignancy risk</text>
+      </g>
+
+      <!-- Vicious cycle feedback arrow -->
+      <path d="M150,300 C150,380 740,380 740,300" stroke="#B8443A" stroke-width="1.5" fill="none" stroke-dasharray="8,4" opacity="0.6"/>
+      <text x="445" y="370" text-anchor="middle" font-family="Jost" font-size="10" fill="#B8443A" font-weight="500" opacity="0.7">↻ Vicious cycle: inflammation → further lysosomal damage</text>
+
+      <!-- Intervention point -->
+      <g transform="translate(300,410)">
+        <rect width="300" height="50" rx="25" fill="#6B4C8A" opacity="0.1" stroke="#6B4C8A" stroke-width="2" stroke-dasharray="6,3"/>
+        <text x="150" y="22" text-anchor="middle" font-family="Alegreya" font-size="13" fill="#6B4C8A" font-weight="600">🎯 Intervention Point: v-ATPase Inhibition</text>
+        <text x="150" y="40" text-anchor="middle" font-family="Jost" font-size="10" fill="#6B4C8A">Breaks cascade at Stage ① → prevents downstream damage</text>
+      </g>
+
+      <!-- Arrow markers -->
+      <defs>
+        <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#6B4C8A"/></marker>
+        <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#B8443A"/></marker>
+        <marker id="arrowTeal" markerWidth="8" markerHeight="8" refX="4" refY="8" orient="auto"><path d="M0,0 L4,8 L8,0" fill="#2D7D6F"/></marker>
+        <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="0" refY="4" orient="auto"><path d="M8,0 L0,4 L8,8" fill="#9A7B2E"/></marker>
+        <marker id="arrowRed2" markerWidth="8" markerHeight="8" refX="0" refY="4" orient="auto"><path d="M8,0 L0,4 L8,8" fill="#B8443A"/></marker>
+      </defs>
+    </svg>
+    <div class="diagram-caption">Figure 3. The six-stage lysosomal aging cascade in HSCs. v-ATPase hyperactivation initiates a self-amplifying destructive cycle. Pharmacological intervention at Stage ① breaks the entire chain.</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <div class="chart-title">Cascade Amplification: Fold-Change by Stage</div>
+      <canvas id="chartCascade"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Inflammatory Cytokine Profile: Young vs Aged HSC</div>
+      <canvas id="chartCytokines"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== v-ATPase INTERVENTION ===================== -->
+<section class="tab-panel" id="tab-intervention">
+  <h2 class="section-title">v-ATPase Inhibition: The Rejuvenation Switch</h2>
+  <p class="section-lead">Bafilomycin A1, a specific v-ATPase inhibitor, administered ex vivo to aged HSCs for just 16 hours reverses decades of accumulated dysfunction. The treatment normalizes lysosomal pH, restores membrane integrity, silences cGAS-STING inflammation, and recovers epigenetic marks — producing functionally young stem cells.</p>
+
+  <div class="grid-3">
+    <div class="stat-card" style="border-left:3px solid var(--lyso-purple)">
+      <div class="stat-value" style="color:var(--lyso-purple)">16h</div>
+      <div class="stat-label">Treatment Duration</div>
+      <div class="stat-note">Ex vivo Bafilomycin A1</div>
+    </div>
+    <div class="stat-card" style="border-left:3px solid var(--success)">
+      <div class="stat-value" style="color:var(--success)">8.3×</div>
+      <div class="stat-label">Repopulation Boost</div>
+      <div class="stat-note">In vivo transplant assay</div>
+    </div>
+    <div class="stat-card" style="border-left:3px solid var(--mito-teal)">
+      <div class="stat-value" style="color:var(--mito-teal)">↓ 73%</div>
+      <div class="stat-label">ISG Expression</div>
+      <div class="stat-note">Interferon-stimulated genes</div>
+    </div>
+  </div>
+
+  <!-- Treatment mechanism -->
+  <div class="diagram-container" style="margin-top:20px">
+    <svg viewBox="0 0 860 300" width="860" height="300" xmlns="http://www.w3.org/2000/svg">
+      <!-- Bafilomycin A1 molecule (simplified) -->
+      <g transform="translate(60,150)">
+        <circle r="40" fill="#6B4C8A" opacity="0.12" stroke="#6B4C8A" stroke-width="2"/>
+        <text y="-8" text-anchor="middle" font-family="Alegreya" font-size="12" font-weight="600" fill="#6B4C8A">BafA1</text>
+        <text y="8" text-anchor="middle" font-family="Jost" font-size="8" fill="#6B4C8A">v-ATPase</text>
+        <text y="20" text-anchor="middle" font-family="Jost" font-size="8" fill="#6B4C8A">inhibitor</text>
+      </g>
+      <!-- Arrow: BafA1 → effects -->
+      <line x1="105" y1="150" x2="165" y2="150" stroke="#6B4C8A" stroke-width="2" marker-end="url(#arrowP2)"/>
+
+      <!-- Central: Target v-ATPase -->
+      <g transform="translate(230,150)">
+        <rect x="-60" y="-45" width="120" height="90" rx="8" fill="#F8F4FC" stroke="#6B4C8A" stroke-width="2"/>
+        <text y="-20" text-anchor="middle" font-family="Jost" font-size="10" fill="#B8443A" font-weight="600">⊗ INHIBIT</text>
+        <text y="-4" text-anchor="middle" font-family="Alegreya" font-size="14" font-weight="600" fill="#6B4C8A">v-ATPase</text>
+        <text y="14" text-anchor="middle" font-family="Jost" font-size="9" fill="#6B6760">V₀ subunit c</text>
+        <text y="30" text-anchor="middle" font-family="Jost" font-size="9" fill="#6B6760">Proton pump blocked</text>
+      </g>
+
+      <!-- Branch out to 4 effects -->
+      <!-- Effect 1: pH normalization -->
+      <line x1="290" y1="110" x2="400" y2="50" stroke="#3D7A4A" stroke-width="1.5"/>
+      <g transform="translate(490,50)">
+        <rect x="-85" y="-30" width="170" height="60" rx="6" fill="#E4F0E7" stroke="#3D7A4A" stroke-width="1.5"/>
+        <text y="-10" text-anchor="middle" font-family="Jost" font-size="10" font-weight="600" fill="#3D7A4A">pH Normalization</text>
+        <text y="6" text-anchor="middle" font-family="Jost" font-size="9" fill="#6B6760">Hyperacidic → normal range</text>
+        <text y="20" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#3D7A4A">pH 3.8 → 4.5–5.0</text>
+      </g>
+
+      <!-- Effect 2: mTOR suppression -->
+      <line x1="290" y1="130" x2="400" y2="120" stroke="#2D7D6F" stroke-width="1.5"/>
+      <g transform="translate(490,120)">
+        <rect x="-85" y="-30" width="170" height="60" rx="6" fill="#D1EDE8" stroke="#2D7D6F" stroke-width="1.5"/>
+        <text y="-10" text-anchor="middle" font-family="Jost" font-size="10" font-weight="600" fill="#2D7D6F">mTOR Suppression</text>
+        <text y="6" text-anchor="middle" font-family="Jost" font-size="9" fill="#6B6760">Reduced lysosomal mTORC1</text>
+        <text y="20" text-anchor="middle" font-family="Jost" font-size="9" fill="#6B6760">→ TFEB nuclear entry</text>
+      </g>
+
+      <!-- Effect 3: cGAS-STING silencing -->
+      <line x1="290" y1="170" x2="400" y2="190" stroke="#9A7B2E" stroke-width="1.5"/>
+      <g transform="translate(490,190)">
+        <rect x="-85" y="-30" width="170" height="60" rx="6" fill="#FBF5E4" stroke="#9A7B2E" stroke-width="1.5"/>
+        <text y="-10" text-anchor="middle" font-family="Jost" font-size="10" font-weight="600" fill="#9A7B2E">cGAS-STING ↓</text>
+        <text y="6" text-anchor="middle" font-family="Jost" font-size="9" fill="#6B6760">Improved mtDNA clearance</text>
+        <text y="20" text-anchor="middle" font-family="Jost" font-size="9" fill="#6B6760">→ ISG/IFN programs silenced</text>
+      </g>
+
+      <!-- Effect 4: Epigenetic restoration -->
+      <line x1="290" y1="190" x2="400" y2="260" stroke="#3B6B8A" stroke-width="1.5"/>
+      <g transform="translate(490,260)">
+        <rect x="-85" y="-30" width="170" height="60" rx="6" fill="#E0EDF5" stroke="#3B6B8A" stroke-width="1.5"/>
+        <text y="-10" text-anchor="middle" font-family="Jost" font-size="10" font-weight="600" fill="#3B6B8A">Epigenetic Reset</text>
+        <text y="6" text-anchor="middle" font-family="Jost" font-size="9" fill="#6B6760">H3K27me3 marks restored</text>
+        <text y="20" text-anchor="middle" font-family="Jost" font-size="9" fill="#6B6760">→ Youthful chromatin state</text>
+      </g>
+
+      <!-- Final outcome -->
+      <line x1="575" y1="50" x2="690" y2="130" stroke="#3D7A4A" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="575" y1="120" x2="690" y2="140" stroke="#2D7D6F" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="575" y1="190" x2="690" y2="160" stroke="#9A7B2E" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="575" y1="260" x2="690" y2="170" stroke="#3B6B8A" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <g transform="translate(770,150)">
+        <circle r="55" fill="#E4F0E7" stroke="#3D7A4A" stroke-width="2.5"/>
+        <text y="-14" text-anchor="middle" font-family="Alegreya" font-size="13" font-weight="700" fill="#3D7A4A">Youthful</text>
+        <text y="4" text-anchor="middle" font-family="Alegreya" font-size="13" font-weight="700" fill="#3D7A4A">HSC</text>
+        <text y="22" text-anchor="middle" font-family="Jost" font-size="9" fill="#3D7A4A">8× repopulation</text>
+        <text x="0" y="-45" text-anchor="middle" font-size="18">✨</text>
+      </g>
+      
+      <defs>
+        <marker id="arrowP2" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="#6B4C8A"/></marker>
+      </defs>
+    </svg>
+    <div class="diagram-caption">Figure 4. Mechanism of v-ATPase inhibition by Bafilomycin A1. Blocking the V₀ subunit c proton channel normalizes pH, suppresses mTOR, silences cGAS-STING, and restores epigenetic marks — yielding functionally young HSCs.</div>
+  </div>
+
+  <!-- Experimental results -->
+  <div class="grid-2">
+    <div class="chart-wrap">
+      <div class="chart-title">Transplant Repopulation: Treated vs Untreated Old HSCs</div>
+      <canvas id="chartTransplant"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Gene Expression Changes After v-ATPase Inhibition</div>
+      <canvas id="chartGeneExpr"></canvas>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:4px">
+    <div class="card-title">Key Experimental Details</div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Parameter</th><th>Value</th><th>Significance</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Drug</td><td>Bafilomycin A1 (BafA1)</td><td>Specific macrolide v-ATPase inhibitor, binds V₀ subunit c</td></tr>
+        <tr><td>Concentration</td><td>10 nM</td><td>Sub-cytotoxic dose, lysosome-selective</td></tr>
+        <tr><td>Duration</td><td>16 hours ex vivo</td><td>Single treatment window, no continuous dosing</td></tr>
+        <tr><td>Model</td><td>C57BL/6 mice, 22–24 months</td><td>Physiologically aged, not genetically accelerated</td></tr>
+        <tr><td>Assay</td><td>Competitive transplant</td><td>Gold standard for HSC function assessment</td></tr>
+        <tr><td>Repopulation</td><td>8.3× increase</td><td>Old treated ≈ young untreated levels</td></tr>
+        <tr><td>Self-renewal</td><td>Significantly improved</td><td>Secondary transplant capacity restored</td></tr>
+        <tr><td>Lineage</td><td>Balanced output restored</td><td>Myeloid bias corrected toward balanced myeloid/lymphoid</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== PATHWAY NETWORK ===================== -->
+<section class="tab-panel" id="tab-network">
+  <h2 class="section-title">Signaling Pathway Network</h2>
+  <p class="section-lead">An interactive map of the interconnected pathways linking lysosomal dysfunction to HSC aging. Click on any node to explore its role, upstream regulators, and downstream effects.</p>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">All Pathways</button>
+    <button class="filter-btn" data-filter="lysosomal">Lysosomal</button>
+    <button class="filter-btn" data-filter="inflammatory">Inflammatory</button>
+    <button class="filter-btn" data-filter="metabolic">Metabolic</button>
+    <button class="filter-btn" data-filter="epigenetic">Epigenetic</button>
+  </div>
+
+  <div class="diagram-container" id="networkDiagram">
+    <svg viewBox="0 0 900 500" width="900" height="500" xmlns="http://www.w3.org/2000/svg" id="networkSvg">
+      <!-- Edges first (behind nodes) -->
+      <g id="networkEdges" opacity="0.5">
+        <!-- v-ATPase → Lysosomal pH -->
+        <line x1="150" y1="100" x2="300" y2="100" stroke="#6B4C8A" stroke-width="1.5"/>
+        <!-- Lysosomal pH → LMP -->
+        <line x1="300" y1="100" x2="450" y2="80" stroke="#B8443A" stroke-width="1.5"/>
+        <!-- Lysosomal pH → mTOR -->
+        <line x1="300" y1="100" x2="300" y2="220" stroke="#2D7D6F" stroke-width="1.5"/>
+        <!-- LMP → Cathepsins -->
+        <line x1="450" y1="80" x2="600" y2="60" stroke="#B8443A" stroke-width="1.5"/>
+        <!-- LMP → mtDNA leak -->
+        <line x1="450" y1="80" x2="450" y2="200" stroke="#2D7D6F" stroke-width="1.5"/>
+        <!-- mtDNA → cGAS -->
+        <line x1="450" y1="200" x2="600" y2="200" stroke="#9A7B2E" stroke-width="1.5"/>
+        <!-- cGAS → STING -->
+        <line x1="600" y1="200" x2="750" y2="200" stroke="#9A7B2E" stroke-width="1.5"/>
+        <!-- STING → TBK1/IRF3 -->
+        <line x1="750" y1="200" x2="750" y2="320" stroke="#9A7B2E" stroke-width="1.5"/>
+        <!-- TBK1 → ISGs -->
+        <line x1="750" y1="320" x2="600" y2="380" stroke="#B8443A" stroke-width="1.5"/>
+        <!-- TBK1 → NF-κB -->
+        <line x1="750" y1="320" x2="750" y2="420" stroke="#B8443A" stroke-width="1.5"/>
+        <!-- mTOR → TFEB (inhibitory) -->
+        <line x1="300" y1="220" x2="150" y2="300" stroke="#B8443A" stroke-width="1.5" stroke-dasharray="6,4"/>
+        <!-- TFEB → Lysosomal biogenesis -->
+        <line x1="150" y1="300" x2="150" y2="400" stroke="#3D7A4A" stroke-width="1.5"/>
+        <!-- mTOR → Autophagy (inhibitory) -->
+        <line x1="300" y1="220" x2="450" y2="340" stroke="#B8443A" stroke-width="1.5" stroke-dasharray="6,4"/>
+        <!-- Cathepsins → Apoptosis -->
+        <line x1="600" y1="60" x2="750" y2="80" stroke="#B8443A" stroke-width="1.5"/>
+        <!-- ISGs → HSC exhaustion -->
+        <line x1="600" y1="380" x2="450" y2="440" stroke="#B8443A" stroke-width="1.5"/>
+        <!-- NF-κB → SASP -->
+        <line x1="750" y1="420" x2="600" y2="440" stroke="#B8443A" stroke-width="1.5"/>
+        <!-- CMA → LAMP2A -->
+        <line x1="150" y1="400" x2="300" y2="400" stroke="#6B4C8A" stroke-width="1.5"/>
+        <!-- Epigenetic: H3K27me3 connections -->
+        <line x1="300" y1="400" x2="450" y2="440" stroke="#3B6B8A" stroke-width="1.5" stroke-dasharray="4,3"/>
+      </g>
+
+      <!-- Nodes -->
+      <g id="networkNodes">
+        <!-- Lysosomal pathway -->
+        <g class="pathway-node" data-id="vatpase" data-category="lysosomal" transform="translate(150,100)">
+          <circle r="28" fill="#6B4C8A" opacity="0.15" stroke="#6B4C8A" stroke-width="2"/>
+          <text y="-4" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#6B4C8A">v-ATPase</text>
+          <text y="10" text-anchor="middle" font-family="Jost" font-size="7" fill="#6B4C8A">V₀V₁</text>
+        </g>
+        <g class="pathway-node" data-id="lysoph" data-category="lysosomal" transform="translate(300,100)">
+          <circle r="28" fill="#6B4C8A" opacity="0.15" stroke="#6B4C8A" stroke-width="2"/>
+          <text y="-4" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#6B4C8A">Lysosomal</text>
+          <text y="10" text-anchor="middle" font-family="Jost" font-size="7" fill="#6B4C8A">pH</text>
+        </g>
+        <g class="pathway-node" data-id="lmp" data-category="lysosomal" transform="translate(450,80)">
+          <circle r="28" fill="#B8443A" opacity="0.12" stroke="#B8443A" stroke-width="2"/>
+          <text y="-4" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#B8443A">LMP</text>
+          <text y="10" text-anchor="middle" font-family="Jost" font-size="7" fill="#B8443A">Membrane</text>
+        </g>
+        <g class="pathway-node" data-id="cathepsins" data-category="lysosomal" transform="translate(600,60)">
+          <circle r="24" fill="#B8443A" opacity="0.12" stroke="#B8443A" stroke-width="1.5"/>
+          <text y="4" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#B8443A">Cathepsins</text>
+        </g>
+        <!-- Metabolic -->
+        <g class="pathway-node" data-id="mtdna" data-category="metabolic" transform="translate(450,200)">
+          <circle r="28" fill="#2D7D6F" opacity="0.15" stroke="#2D7D6F" stroke-width="2"/>
+          <text y="-4" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#2D7D6F">Cytosolic</text>
+          <text y="10" text-anchor="middle" font-family="Jost" font-size="7" fill="#2D7D6F">mtDNA</text>
+        </g>
+        <g class="pathway-node" data-id="mtor" data-category="metabolic" transform="translate(300,220)">
+          <circle r="30" fill="#2D7D6F" opacity="0.15" stroke="#2D7D6F" stroke-width="2"/>
+          <text y="-4" text-anchor="middle" font-family="Jost" font-size="10" font-weight="600" fill="#2D7D6F">mTORC1</text>
+          <text y="12" text-anchor="middle" font-family="Jost" font-size="7" fill="#2D7D6F">on lysosome</text>
+        </g>
+        <g class="pathway-node" data-id="autophagy" data-category="metabolic" transform="translate(450,340)">
+          <circle r="26" fill="#2D7D6F" opacity="0.12" stroke="#2D7D6F" stroke-width="1.5"/>
+          <text y="4" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#2D7D6F">Autophagy</text>
+        </g>
+        <!-- Inflammatory -->
+        <g class="pathway-node" data-id="cgas" data-category="inflammatory" transform="translate(600,200)">
+          <circle r="28" fill="#9A7B2E" opacity="0.15" stroke="#9A7B2E" stroke-width="2"/>
+          <text y="4" text-anchor="middle" font-family="Jost" font-size="10" font-weight="600" fill="#9A7B2E">cGAS</text>
+        </g>
+        <g class="pathway-node" data-id="sting" data-category="inflammatory" transform="translate(750,200)">
+          <circle r="28" fill="#9A7B2E" opacity="0.15" stroke="#9A7B2E" stroke-width="2"/>
+          <text y="4" text-anchor="middle" font-family="Jost" font-size="10" font-weight="600" fill="#9A7B2E">STING</text>
+        </g>
+        <g class="pathway-node" data-id="tbk1" data-category="inflammatory" transform="translate(750,320)">
+          <circle r="28" fill="#9A7B2E" opacity="0.12" stroke="#9A7B2E" stroke-width="1.5"/>
+          <text y="-4" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#9A7B2E">TBK1</text>
+          <text y="10" text-anchor="middle" font-family="Jost" font-size="7" fill="#9A7B2E">IRF3</text>
+        </g>
+        <g class="pathway-node" data-id="isgs" data-category="inflammatory" transform="translate(600,380)">
+          <circle r="26" fill="#B8443A" opacity="0.12" stroke="#B8443A" stroke-width="1.5"/>
+          <text y="4" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#B8443A">ISGs</text>
+        </g>
+        <g class="pathway-node" data-id="nfkb" data-category="inflammatory" transform="translate(750,420)">
+          <circle r="26" fill="#B8443A" opacity="0.12" stroke="#B8443A" stroke-width="1.5"/>
+          <text y="4" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#B8443A">NF-κB</text>
+        </g>
+        <!-- Epigenetic -->
+        <g class="pathway-node" data-id="tfeb" data-category="epigenetic" transform="translate(150,300)">
+          <circle r="28" fill="#3B6B8A" opacity="0.15" stroke="#3B6B8A" stroke-width="2"/>
+          <text y="4" text-anchor="middle" font-family="Jost" font-size="10" font-weight="600" fill="#3B6B8A">TFEB</text>
+        </g>
+        <g class="pathway-node" data-id="lysobio" data-category="epigenetic" transform="translate(150,400)">
+          <circle r="26" fill="#3D7A4A" opacity="0.12" stroke="#3D7A4A" stroke-width="1.5"/>
+          <text y="-4" text-anchor="middle" font-family="Jost" font-size="8" font-weight="600" fill="#3D7A4A">Lysosomal</text>
+          <text y="10" text-anchor="middle" font-family="Jost" font-size="8" fill="#3D7A4A">Biogenesis</text>
+        </g>
+        <g class="pathway-node" data-id="lamp2a" data-category="epigenetic" transform="translate(300,400)">
+          <circle r="24" fill="#8B5A3C" opacity="0.12" stroke="#8B5A3C" stroke-width="1.5"/>
+          <text y="-4" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#8B5A3C">LAMP2A</text>
+          <text y="10" text-anchor="middle" font-family="Jost" font-size="7" fill="#8B5A3C">CMA</text>
+        </g>
+        <g class="pathway-node" data-id="hscexhaust" data-category="inflammatory" transform="translate(450,440)">
+          <circle r="30" fill="#B8443A" opacity="0.12" stroke="#B8443A" stroke-width="2"/>
+          <text y="-6" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#B8443A">HSC</text>
+          <text y="8" text-anchor="middle" font-family="Jost" font-size="8" fill="#B8443A">Exhaustion</text>
+        </g>
+        <g class="pathway-node" data-id="sasp" data-category="inflammatory" transform="translate(600,440)">
+          <circle r="24" fill="#B8443A" opacity="0.12" stroke="#B8443A" stroke-width="1.5"/>
+          <text y="4" text-anchor="middle" font-family="Jost" font-size="9" font-weight="600" fill="#B8443A">SASP</text>
+        </g>
+        <g class="pathway-node" data-id="apoptosis" data-category="metabolic" transform="translate(750,80)">
+          <circle r="22" fill="#B8443A" opacity="0.1" stroke="#B8443A" stroke-width="1.5"/>
+          <text y="4" text-anchor="middle" font-family="Jost" font-size="8" font-weight="600" fill="#B8443A">Apoptosis</text>
+        </g>
+      </g>
+
+      <!-- Legend -->
+      <g transform="translate(20,470)">
+        <line x1="0" y1="0" x2="30" y2="0" stroke="#6B4C8A" stroke-width="2"/>
+        <text x="36" y="4" font-family="Jost" font-size="9" fill="#6B6760">Activation</text>
+        <line x1="120" y1="0" x2="150" y2="0" stroke="#B8443A" stroke-width="2" stroke-dasharray="6,4"/>
+        <text x="156" y="4" font-family="Jost" font-size="9" fill="#6B6760">Inhibition</text>
+        <circle cx="260" cy="0" r="6" fill="#6B4C8A" opacity="0.15" stroke="#6B4C8A" stroke-width="1.5"/>
+        <text x="272" y="4" font-family="Jost" font-size="9" fill="#6B6760">Lysosomal</text>
+        <circle cx="340" cy="0" r="6" fill="#2D7D6F" opacity="0.15" stroke="#2D7D6F" stroke-width="1.5"/>
+        <text x="352" y="4" font-family="Jost" font-size="9" fill="#6B6760">Metabolic</text>
+        <circle cx="420" cy="0" r="6" fill="#9A7B2E" opacity="0.15" stroke="#9A7B2E" stroke-width="1.5"/>
+        <text x="432" y="4" font-family="Jost" font-size="9" fill="#6B6760">Inflammatory</text>
+        <circle cx="520" cy="0" r="6" fill="#3B6B8A" opacity="0.15" stroke="#3B6B8A" stroke-width="1.5"/>
+        <text x="532" y="4" font-family="Jost" font-size="9" fill="#6B6760">Epigenetic</text>
+      </g>
+    </svg>
+    <div class="diagram-caption">Figure 5. Signaling pathway network linking lysosomal dysfunction to HSC aging. Click any node to view details. Dashed lines = inhibitory relationships.</div>
+  </div>
+
+  <!-- Node detail panel -->
+  <div class="detail-panel" id="nodeDetail" style="display:none">
+    <h4 id="nodeDetailTitle">Select a node</h4>
+    <p id="nodeDetailText" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7"></p>
+  </div>
+</section>
+
+<!-- ===================== REJUVENATION ARENA ===================== -->
+<section class="tab-panel" id="tab-strategies">
+  <h2 class="section-title">Rejuvenation Strategy Arena</h2>
+  <p class="section-lead">Multiple approaches can rejuvenate aged HSCs by targeting different nodes of the lysosomal–inflammatory cascade. Here we compare 6 strategies by mechanism, evidence strength, clinical feasibility, and efficacy.</p>
+
+  <div class="card" style="overflow-x:auto">
+    <table class="data-table" id="strategyTable">
+      <thead>
+        <tr>
+          <th>Strategy</th>
+          <th>Target</th>
+          <th>Mechanism</th>
+          <th>Efficacy</th>
+          <th>Evidence</th>
+          <th>Clinical Stage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>v-ATPase Inhibition</strong><br><span class="tag tag-purple">BafA1</span></td>
+          <td>v-ATPase V₀ subunit</td>
+          <td>Block proton pump → normalize lysosomal pH → restore integrity</td>
+          <td style="color:var(--success);font-weight:600">8.3× repopulation</td>
+          <td>Cell Stem Cell 2025</td>
+          <td><span class="tag tag-gold">Preclinical</span></td>
+        </tr>
+        <tr>
+          <td><strong>CMA Activation</strong><br><span class="tag tag-teal">LAMP2A↑</span></td>
+          <td>LAMP2A receptor</td>
+          <td>Enhance selective protein degradation → quality control → FAO</td>
+          <td style="color:var(--success);font-weight:600">Restored function</td>
+          <td>Nature 2021 (Dong)</td>
+          <td><span class="tag tag-gold">Preclinical</span></td>
+        </tr>
+        <tr>
+          <td><strong>pH Treatment</strong><br><span class="tag tag-blue">pH 6.9</span></td>
+          <td>Extracellular pH</td>
+          <td>Mild acidic culture → unknown mechanism → improves engraftment</td>
+          <td style="color:var(--accent);font-weight:600">3× repopulation</td>
+          <td>Aging Cell 2024</td>
+          <td><span class="tag tag-gold">Preclinical</span></td>
+        </tr>
+        <tr>
+          <td><strong>Rapamycin</strong><br><span class="tag tag-danger">mTOR inh.</span></td>
+          <td>mTORC1</td>
+          <td>Inhibit mTOR → activate TFEB → boost autophagy/lysosomal biogenesis</td>
+          <td style="color:var(--accent);font-weight:600">2–5× improvement</td>
+          <td>Multiple studies</td>
+          <td><span class="tag tag-success">Phase 3 (PROSPR)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Dietary Restriction</strong><br><span class="tag tag-teal">Caloric</span></td>
+          <td>AMPK/mTOR axis</td>
+          <td>Nutrient deprivation → AMPK↑ → mTOR↓ → lysosomal gene remodeling</td>
+          <td style="color:var(--accent);font-weight:600">Partial rescue</td>
+          <td>Biogerontology 2025</td>
+          <td><span class="tag tag-blue">Epidemiological</span></td>
+        </tr>
+        <tr>
+          <td><strong>STING Inhibitors</strong><br><span class="tag tag-gold">H-151</span></td>
+          <td>STING palmitoylation</td>
+          <td>Block downstream inflammation without fixing lysosomal root cause</td>
+          <td style="color:var(--text-secondary)">Indirect rescue</td>
+          <td>Multiple reviews</td>
+          <td><span class="tag tag-gold">Preclinical</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2" style="margin-top:20px">
+    <div class="chart-wrap">
+      <div class="chart-title">Strategy Comparison Radar</div>
+      <canvas id="chartStrategyRadar"></canvas>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Evidence Strength by Strategy</div>
+      <canvas id="chartEvidence"></canvas>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:4px">
+    <div class="card-title">Why v-ATPase Inhibition Stands Out</div>
+    <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:12px">Unlike downstream interventions (STING inhibitors, anti-inflammatories) that treat symptoms, or upstream interventions (dietary restriction) that are impractical for clinical translation, <strong>v-ATPase inhibition targets the root cause</strong> of HSC aging at the organelle level. Key advantages:</p>
+    <div class="grid-3">
+      <div class="card card-sm" style="border-left:3px solid var(--lyso-purple)">
+        <strong style="font-size:0.85rem">Root Cause</strong>
+        <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px">Addresses lysosomal hyperactivation directly, preventing all downstream cascading damage</p>
+      </div>
+      <div class="card card-sm" style="border-left:3px solid var(--success)">
+        <strong style="font-size:0.85rem">Ex Vivo Protocol</strong>
+        <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px">16h treatment before transplant — avoids systemic drug toxicity entirely</p>
+      </div>
+      <div class="card card-sm" style="border-left:3px solid var(--mito-teal)">
+        <strong style="font-size:0.85rem">Multi-Domain Reset</strong>
+        <p style="font-size:0.8rem;color:var(--text-secondary);margin-top:4px">Simultaneously fixes metabolic, epigenetic, and inflammatory dysfunction</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== DYSFUNCTION ESTIMATOR ===================== -->
+<section class="tab-panel" id="tab-predictor">
+  <h2 class="section-title">Lysosomal Dysfunction Estimator</h2>
+  <p class="section-lead">Estimate the degree of lysosomal dysfunction in HSCs based on key measurable parameters. This interactive tool models the relationship between lysosomal markers and predicted HSC functional decline.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Parameter Input</div>
+      
+      <div class="slider-group">
+        <div class="slider-label"><span>Lysosomal pH (acidity)</span><span id="valPH">4.5</span></div>
+        <input type="range" id="sliderPH" min="30" max="55" value="45" step="1">
+        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-tertiary)"><span>3.0 (hyperacidic)</span><span>5.5 (alkaline)</span></div>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label"><span>v-ATPase Activity (% above baseline)</span><span id="valVATP">0%</span></div>
+        <input type="range" id="sliderVATP" min="0" max="200" value="0" step="5">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label"><span>LAMP2A Expression (relative)</span><span id="valLAMP">1.0</span></div>
+        <input type="range" id="sliderLAMP" min="10" max="150" value="100" step="5">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label"><span>Cytoplasmic mtDNA Level (fold)</span><span id="valMTDNA">1.0×</span></div>
+        <input type="range" id="sliderMTDNA" min="10" max="80" value="10" step="5">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label"><span>cGAS-STING Activation (%)</span><span id="valCGAS">10%</span></div>
+        <input type="range" id="sliderCGAS" min="5" max="95" value="10" step="5">
+      </div>
+
+      <div class="preset-bar" style="margin-top:16px">
+        <button class="preset-btn" data-preset="young">🟢 Young HSC</button>
+        <button class="preset-btn" data-preset="midage">🟡 Middle-Aged</button>
+        <button class="preset-btn" data-preset="old">🔴 Aged HSC</button>
+        <button class="preset-btn" data-preset="treated">✨ BafA1 Treated</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="dysfunctionResult">
+        <div class="card-title">Dysfunction Score</div>
+        <div style="text-align:center;margin:16px 0">
+          <div id="dysfunctionScore" style="font-family:var(--font-display);font-size:3.5rem;font-weight:700;color:var(--success)">12</div>
+          <div id="dysfunctionLabel" style="font-size:0.9rem;font-weight:500;color:var(--success)">Healthy</div>
+        </div>
+        
+        <div class="evidence-bar-wrap">
+          <div class="evidence-label"><span>Lysosomal Integrity</span><span id="barLyso">88%</span></div>
+          <div class="evidence-bar-track"><div class="evidence-bar-fill" id="barLysoFill" style="width:88%;background:var(--lyso-purple)"></div></div>
+        </div>
+        <div class="evidence-bar-wrap">
+          <div class="evidence-label"><span>Metabolic Fitness</span><span id="barMeta">92%</span></div>
+          <div class="evidence-bar-track"><div class="evidence-bar-fill" id="barMetaFill" style="width:92%;background:var(--mito-teal)"></div></div>
+        </div>
+        <div class="evidence-bar-wrap">
+          <div class="evidence-label"><span>Inflammatory Burden</span><span id="barInflam">8%</span></div>
+          <div class="evidence-bar-track"><div class="evidence-bar-fill" id="barInflamFill" style="width:8%;background:var(--danger)"></div></div>
+        </div>
+        <div class="evidence-bar-wrap">
+          <div class="evidence-label"><span>Repopulation Capacity</span><span id="barRepop">95%</span></div>
+          <div class="evidence-bar-track"><div class="evidence-bar-fill" id="barRepopFill" style="width:95%;background:var(--success)"></div></div>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-title">Dysfunction Domain Radar</div>
+        <canvas id="chartRadar"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== REFERENCES ===================== -->
+<section class="tab-panel" id="tab-references">
+  <h2 class="section-title">References</h2>
+  <p class="section-lead">Primary research papers and reviews underpinning the Lysosomal Rejuvenation Atlas.</p>
+
+  <ol class="ref-list">
+    <li><strong>Arif T, Qiu J, Khademian H, et al.</strong> Reversing lysosomal dysfunction restores youthful state in aged hematopoietic stem cells. <em>Cell Stem Cell</em> 32(12):1904–1922.e7 (2025). <a href="https://doi.org/10.1016/j.stem.2025.10.012" target="_blank">doi:10.1016/j.stem.2025.10.012</a></li>
+    <li><strong>Dong S, Wang Q, Kao YR, et al.</strong> Chaperone-mediated autophagy sustains haematopoietic stem-cell function. <em>Nature</em> 591:117–123 (2021). <a href="https://doi.org/10.1038/s41586-020-03129-z" target="_blank">doi:10.1038/s41586-020-03129-z</a></li>
+    <li><strong>Arif T.</strong> Lysosomes and their role in regulating the metabolism of hematopoietic stem cells. <em>Biology</em> 11(10):1410 (2022). <a href="https://doi.org/10.3390/biology11101410" target="_blank">doi:10.3390/biology11101410</a></li>
+    <li><strong>Qiu J, Ghaffari S.</strong> Mitochondrial deep dive into hematopoietic stem cell dormancy: not much glycolysis but plenty of sluggish lysosomes. <em>Exp Hematol</em> 114:1–8 (2022). <a href="https://doi.org/10.1016/j.exphem.2022.07.299" target="_blank">doi:10.1016/j.exphem.2022.07.299</a></li>
+    <li><strong>Kumar S, Vassallo JD, Nattamai KJ, et al.</strong> Rejuvenation of the reconstitution potential and reversal of myeloid bias of aged HSCs upon pH treatment. <em>Aging Cell</em> e14324 (2024). <a href="https://doi.org/10.1111/acel.14324" target="_blank">doi:10.1111/acel.14324</a></li>
+    <li><strong>Guo D, Xiong H, Yang Z, et al.</strong> Lysosomal membrane protein TMEM106B modulates HSPC proliferation and differentiation by regulating LAMP2A stability. <em>FASEB J</em> 38(15):e23870 (2024). <a href="https://doi.org/10.1096/fj.202400727R" target="_blank">doi:10.1096/fj.202400727R</a></li>
+    <li><strong>Xu Y, Wang Q, Wang J, et al.</strong> The cGAS-STING pathway activates TFEB to stimulate lysosome biogenesis and pathogen clearance. <em>Immunity</em> (2025). <a href="https://doi.org/10.1016/j.immuni.2024.11.018" target="_blank">doi:10.1016/j.immuni.2024.11.018</a></li>
+    <li><strong>Salminen A, Kaarniranta K, Kauppinen A.</strong> Activation of cGAS-STING signaling in senescent cells promotes aging by remodeling immune functions. <em>Biogerontology</em> (2026). <a href="https://doi.org/10.1007/s10522-025-10353-5" target="_blank">doi:10.1007/s10522-025-10353-5</a></li>
+    <li><strong>Puri G, Blanc RS.</strong> The systemic costs of hematopoietic stem cell aging. <em>Development</em> 152(20):dev205103 (2025). <a href="https://doi.org/10.1242/dev.205103" target="_blank">doi:10.1242/dev.205103</a></li>
+    <li><strong>Catic A.</strong> Lessons in longevity from blood stem cells under protein stress. <em>Trends Cell Biol</em> (2025). <a href="https://doi.org/10.1016/j.tcb.2025.07.006" target="_blank">doi:10.1016/j.tcb.2025.07.006</a></li>
+    <li><strong>Yu C, Qiu X, Tao S, et al.</strong> The impact of dietary restriction on transcriptional profiles of hematopoietic stem cells in aged female mice. <em>Biogerontology</em> 26(4):122 (2025). <a href="https://doi.org/10.1007/s10522-025-10263-6" target="_blank">doi:10.1007/s10522-025-10263-6</a></li>
+    <li><strong>Zhao K, Chan ITC, Tse EHY, et al.</strong> Autophagy in adult stem cell homeostasis, aging, and disease therapy. <em>Cell Regeneration</em> (2025). <a href="https://doi.org/10.1186/s13619-025-00224-2" target="_blank">doi:10.1186/s13619-025-00224-2</a></li>
+    <li><strong>Li Y, Cui J, Liu L, et al.</strong> mtDNA release promotes cGAS-STING activation and accelerated aging of postmitotic muscle cells. <em>Cell Death Dis</em> (2024). <a href="https://doi.org/10.1038/s41419-024-06863-8" target="_blank">doi:10.1038/s41419-024-06863-8</a></li>
+    <li><strong>Wang Y, Zhang W, Zhang C, et al.</strong> Reducing functionally defective old HSCs alleviates aging-related phenotypes in old recipient mice. <em>Cell Research</em> (2025). <a href="https://doi.org/10.1038/s41422-024-01057-5" target="_blank">doi:10.1038/s41422-024-01057-5</a></li>
+    <li><strong>Chiang YH, Emmrich S, Vannini N.</strong> Metabolic alterations in HSCs during aging and leukemogenesis. <em>Physiology</em> (2025). <a href="https://doi.org/10.1152/physiol.00054.2024" target="_blank">doi:10.1152/physiol.00054.2024</a></li>
+    <li><strong>Lee AR, Woo JS, Lee SY, et al.</strong> Mitochondrial transplantation ameliorates RA by targeting cGAS-STING1 signaling. <em>Autophagy</em> (2026). <a href="https://doi.org/10.1080/15548627.2026.2619283" target="_blank">doi:10.1080/15548627.2026.2619283</a></li>
+    <li><strong>Song C, Hu Z, Xu D, et al.</strong> STING signaling in inflammaging: a new target against musculoskeletal diseases. <em>Front Immunol</em> 14:1227364 (2023). <a href="https://doi.org/10.3389/fimmu.2023.1227364" target="_blank">doi:10.3389/fimmu.2023.1227364</a></li>
+    <li><strong>Wang Y, Wu S, Zhang X, et al.</strong> cGAS-STING and autophagy: crosstalk, molecular mechanisms, and targeted therapy. <em>Arch Toxicol</em> (2025). <a href="https://doi.org/10.1007/s00204-025-04206-w" target="_blank">doi:10.1007/s00204-025-04206-w</a></li>
+    <li><strong>Hasan KMM, Haque MA.</strong> Autophagy and its lineage-specific roles in the hematopoietic system. <em>Oxid Med Cell Longev</em> 2023:8257217 (2023). <a href="https://doi.org/10.1155/2023/8257217" target="_blank">doi:10.1155/2023/8257217</a></li>
+    <li><strong>Wu Z, Jia RJ, Zhang Q, et al.</strong> The cGAS-STING pathway at the crossroads of neuroimmunology: bridging innate immunity to aging and neurodegeneration. <em>Biomark Res</em> (2026). <a href="https://doi.org/10.1186/s40364-026-00906-2" target="_blank">doi:10.1186/s40364-026-00906-2</a></li>
+  </ol>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Lysosomal Rejuvenation Atlas · Built by Q ⚡ · Data from Arif et al. Cell Stem Cell 2025 + 20 peer-reviewed references</p>
+  <p style="margin-top:4px">Interactive scientific explorer · Not medical advice · For research and educational purposes</p>
+</footer>
+
+<script>
+// ========== TAB NAVIGATION ==========
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ========== COLOR PALETTE ==========
+const C = {
+  purple: '#6B4C8A', purpleLight: 'rgba(107,76,138,0.15)',
+  teal: '#2D7D6F', tealLight: 'rgba(45,125,111,0.15)',
+  red: '#B8443A', redLight: 'rgba(184,68,58,0.15)',
+  green: '#3D7A4A', greenLight: 'rgba(61,122,74,0.15)',
+  blue: '#3B6B8A', blueLight: 'rgba(59,107,138,0.15)',
+  gold: '#9A7B2E', goldLight: 'rgba(154,123,46,0.15)',
+  brown: '#8B5A3C',
+};
+
+const chartDefaults = {
+  responsive: true,
+  maintainAspectRatio: true,
+  plugins: {
+    legend: { labels: { font: { family: 'Jost', size: 11 }, padding: 12 } },
+  },
+  scales: {
+    x: { ticks: { font: { family: 'Jost', size: 10 } }, grid: { color: 'rgba(0,0,0,0.04)' } },
+    y: { ticks: { font: { family: 'Jost', size: 10 } }, grid: { color: 'rgba(0,0,0,0.06)' } },
+  }
+};
+
+// ========== OVERVIEW CHARTS ==========
+new Chart(document.getElementById('chartRepopulation'), {
+  type: 'bar',
+  data: {
+    labels: ['Young\nUntreated', 'Old\nUntreated', 'Old\n+ BafA1', 'Old\n+ CMA↑', 'Old\n+ pH 6.9'],
+    datasets: [{
+      label: 'Relative Repopulation (%)',
+      data: [100, 12, 100, 75, 36],
+      backgroundColor: [C.green, C.red, C.purple, C.teal, C.blue],
+      borderWidth: 0,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    ...chartDefaults,
+    plugins: { ...chartDefaults.plugins, legend: { display: false } },
+    scales: {
+      ...chartDefaults.scales,
+      y: { ...chartDefaults.scales.y, beginAtZero: true, title: { display: true, text: 'Relative Repopulation Capacity (%)', font: { family: 'Jost', size: 10 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartDysfunction'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Hyperacidic pH', 'Membrane Damage (LMP)', 'mtDNA Accumulation', 'v-ATPase Overactivity', 'LAMP2A Depletion', 'Cathepsin Leakage'],
+    datasets: [{
+      data: [28, 22, 20, 15, 10, 5],
+      backgroundColor: [C.purple, C.red, C.teal, C.gold, C.brown, C.blue],
+      borderWidth: 2,
+      borderColor: '#FAFAF7',
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'right', labels: { font: { family: 'Jost', size: 10 }, padding: 8 } }
+    }
+  }
+});
+
+// ========== LYSOSOME BIOLOGY CHART ==========
+new Chart(document.getElementById('chartLysoGenes'), {
+  type: 'bar',
+  data: {
+    labels: ['ATP6V0A1', 'ATP6V1B2', 'LAMP1', 'LAMP2', 'CTSD', 'CTSB', 'TFEB', 'MTOR', 'SQSTM1', 'MAP1LC3B', 'BECN1', 'RAB7A'],
+    datasets: [
+      { label: 'Young HSC', data: [1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0], backgroundColor: C.greenLight, borderColor: C.green, borderWidth: 1.5 },
+      { label: 'Aged HSC', data: [2.1,1.8,0.6,0.4,1.9,2.2,0.5,2.4,0.7,0.6,0.5,0.8], backgroundColor: C.redLight, borderColor: C.red, borderWidth: 1.5 },
+    ]
+  },
+  options: {
+    ...chartDefaults,
+    plugins: { ...chartDefaults.plugins },
+    scales: {
+      ...chartDefaults.scales,
+      y: { ...chartDefaults.scales.y, beginAtZero: true, title: { display: true, text: 'Relative Expression (normalized to Young)', font: { family: 'Jost', size: 10 } } }
+    }
+  }
+});
+
+// ========== CASCADE CHARTS ==========
+new Chart(document.getElementById('chartCascade'), {
+  type: 'bar',
+  data: {
+    labels: ['v-ATPase\nActivity', 'Lysosomal\nDamage', 'Cytosolic\nmtDNA', 'cGAS-STING\nActivation', 'ISG\nExpression', 'Functional\nDecline'],
+    datasets: [{
+      label: 'Fold-Change (Old vs Young)',
+      data: [2.1, 3.2, 4.8, 5.5, 3.7, 8.3],
+      backgroundColor: [C.purple, C.red, C.teal, C.gold, C.red, C.blue],
+      borderWidth: 0,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    ...chartDefaults,
+    indexAxis: 'y',
+    plugins: { ...chartDefaults.plugins, legend: { display: false } },
+    scales: {
+      x: { ...chartDefaults.scales.x, beginAtZero: true, title: { display: true, text: 'Fold-Change (Old/Young)', font: { family: 'Jost', size: 10 } } },
+      y: { ...chartDefaults.scales.y }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartCytokines'), {
+  type: 'radar',
+  data: {
+    labels: ['IFN-α', 'IFN-β', 'TNF-α', 'IL-1β', 'IL-6', 'CXCL10', 'ISG15', 'MX1'],
+    datasets: [
+      { label: 'Young HSC', data: [1,1,1,1,1,1,1,1], borderColor: C.green, backgroundColor: C.greenLight, pointRadius: 3, pointBackgroundColor: C.green },
+      { label: 'Aged HSC', data: [3.2,2.8,2.5,3.1,2.9,4.2,3.8,3.5], borderColor: C.red, backgroundColor: C.redLight, pointRadius: 3, pointBackgroundColor: C.red },
+      { label: 'Aged + BafA1', data: [1.3,1.2,1.4,1.5,1.3,1.6,1.4,1.3], borderColor: C.purple, backgroundColor: C.purpleLight, pointRadius: 3, pointBackgroundColor: C.purple },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Jost', size: 10 }, padding: 10 } } },
+    scales: { r: { beginAtZero: true, ticks: { font: { family: 'Jost', size: 9 } }, pointLabels: { font: { family: 'IBM Plex Mono', size: 10 } } } }
+  }
+});
+
+// ========== INTERVENTION CHARTS ==========
+new Chart(document.getElementById('chartTransplant'), {
+  type: 'bar',
+  data: {
+    labels: ['4 weeks', '8 weeks', '12 weeks', '16 weeks'],
+    datasets: [
+      { label: 'Young Untreated', data: [32,38,42,45], backgroundColor: C.greenLight, borderColor: C.green, borderWidth: 1.5 },
+      { label: 'Old Untreated', data: [5,4,3.5,3], backgroundColor: C.redLight, borderColor: C.red, borderWidth: 1.5 },
+      { label: 'Old + BafA1', data: [28,33,38,41], backgroundColor: C.purpleLight, borderColor: C.purple, borderWidth: 1.5 },
+    ]
+  },
+  options: {
+    ...chartDefaults,
+    scales: {
+      ...chartDefaults.scales,
+      y: { ...chartDefaults.scales.y, beginAtZero: true, title: { display: true, text: 'Donor Chimerism (%)', font: { family: 'Jost', size: 10 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('chartGeneExpr'), {
+  type: 'bar',
+  data: {
+    labels: ['ISG15', 'IFIT1', 'MX1', 'IFITM3', 'IRF7', 'STAT1', 'CGAS', 'STING1', 'MTOR', 'ATP6V0A1'],
+    datasets: [
+      { label: 'Old Untreated', data: [3.8,3.5,3.2,2.9,2.7,2.5,2.3,2.1,2.4,2.1], backgroundColor: C.redLight, borderColor: C.red, borderWidth: 1.5 },
+      { label: 'Old + BafA1', data: [1.2,1.1,1.3,1.1,1.0,1.2,1.0,0.9,1.1,0.8], backgroundColor: C.purpleLight, borderColor: C.purple, borderWidth: 1.5 },
+    ]
+  },
+  options: {
+    ...chartDefaults,
+    scales: {
+      ...chartDefaults.scales,
+      y: { ...chartDefaults.scales.y, beginAtZero: true, title: { display: true, text: 'Relative Expression', font: { family: 'Jost', size: 10 } } }
+    }
+  }
+});
+
+// ========== STRATEGY CHARTS ==========
+new Chart(document.getElementById('chartStrategyRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['Efficacy', 'Specificity', 'Clinical Feasibility', 'Safety Profile', 'Root Cause\nTargeting', 'Evidence\nStrength'],
+    datasets: [
+      { label: 'v-ATPase Inh.', data: [95,90,70,65,98,88], borderColor: C.purple, backgroundColor: C.purpleLight, pointRadius: 3, pointBackgroundColor: C.purple },
+      { label: 'CMA Activation', data: [75,85,50,70,70,80], borderColor: C.teal, backgroundColor: C.tealLight, pointRadius: 3, pointBackgroundColor: C.teal },
+      { label: 'Rapamycin', data: [55,40,90,50,45,75], borderColor: C.gold, backgroundColor: C.goldLight, pointRadius: 3, pointBackgroundColor: C.gold },
+      { label: 'pH Treatment', data: [50,30,60,80,25,60], borderColor: C.blue, backgroundColor: C.blueLight, pointRadius: 3, pointBackgroundColor: C.blue },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Jost', size: 10 }, padding: 8 } } },
+    scales: { r: { beginAtZero: true, max: 100, ticks: { font: { family: 'Jost', size: 9 }, stepSize: 25 }, pointLabels: { font: { family: 'Jost', size: 10 } } } }
+  }
+});
+
+new Chart(document.getElementById('chartEvidence'), {
+  type: 'bar',
+  data: {
+    labels: ['v-ATPase\nInhibition', 'CMA\nActivation', 'pH\nTreatment', 'Rapamycin', 'Dietary\nRestriction', 'STING\nInhibition'],
+    datasets: [{
+      label: 'Evidence Score (0–100)',
+      data: [88, 80, 60, 75, 55, 50],
+      backgroundColor: [C.purple, C.teal, C.blue, C.gold, C.green, C.red],
+      borderWidth: 0,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    ...chartDefaults,
+    plugins: { ...chartDefaults.plugins, legend: { display: false } },
+    scales: {
+      ...chartDefaults.scales,
+      y: { ...chartDefaults.scales.y, beginAtZero: true, max: 100, title: { display: true, text: 'Evidence Score', font: { family: 'Jost', size: 10 } } }
+    }
+  }
+});
+
+// ========== PATHWAY NETWORK INTERACTION ==========
+const nodeData = {
+  vatpase: { title: 'v-ATPase (Vacuolar H⁺-ATPase)', text: 'Multi-subunit proton pump complex (V₀ membrane domain + V₁ catalytic domain) on the lysosomal membrane. In aged HSCs, v-ATPase is hyperactivated — excessive proton pumping drives lysosomal hyperacidification (pH < 4.0). This is the root cause of the aging cascade. BafA1 specifically binds the V₀ subunit c, blocking proton translocation.' },
+  lysoph: { title: 'Lysosomal pH', text: 'Normal lysosomal pH is 4.5–5.0, optimal for acid hydrolase activity. In aged HSCs, hyperactive v-ATPase drives pH below 4.0 (hyperacidic), causing: (1) aberrant cathepsin activation, (2) membrane lipid peroxidation, (3) impaired cargo processing. v-ATPase inhibition normalizes pH to the healthy range.' },
+  lmp: { title: 'Lysosomal Membrane Permeabilization (LMP)', text: 'Hyperacidification and oxidative stress damage the lysosomal membrane, causing partial or complete permeabilization. LMP releases cathepsins and other acid hydrolases into the cytoplasm, triggering cell stress responses. In aged HSCs, LMP is a key amplifier of dysfunction — damaged lysosomes can\'t repair, creating a feed-forward loop.' },
+  cathepsins: { title: 'Cathepsins (B, D, L)', text: 'Lysosomal acid proteases that require acidic pH for activation. Cathepsin B (cysteine protease), D (aspartyl protease), and L (cysteine protease) are the major species. Normally confined to the lysosomal lumen, LMP causes their cytoplasmic release, where they trigger apoptosis (via Bid cleavage), inflammasome activation, and further organelle damage.' },
+  mtdna: { title: 'Cytoplasmic mtDNA', text: 'Mitochondrial DNA fragments that escape to the cytoplasm when mitophagy fails. In aged HSCs, damaged lysosomes cannot complete mitochondrial degradation — partially digested mitochondria leak their DNA into the cytosol. This cytoplasmic mtDNA is the key trigger for cGAS-STING innate immune activation, connecting lysosomal dysfunction to chronic inflammation.' },
+  mtor: { title: 'mTORC1 (on Lysosomal Surface)', text: 'Mechanistic target of rapamycin complex 1, recruited to the lysosomal surface by the Ragulator-Rag GTPase complex in response to amino acids and growth signals. Active mTORC1 phosphorylates TFEB (keeping it cytoplasmic/inactive) and suppresses autophagy. In aged HSCs, hyperactive lysosomes drive excessive mTOR signaling, blocking autophagic renewal and TFEB-mediated lysosomal biogenesis.' },
+  autophagy: { title: 'Autophagy (Macro & CMA)', text: 'Two major lysosome-dependent degradation pathways. Macroautophagy engulfs bulk cytoplasm/organelles in autophagosomes that fuse with lysosomes. CMA selectively imports KFERQ-motif proteins via LAMP2A. Both decline with age in HSCs — macroautophagy due to lysosomal damage preventing autophagosome-lysosome fusion, CMA due to LAMP2A depletion. Restoring either pathway improves HSC function.' },
+  cgas: { title: 'cGAS (Cyclic GMP-AMP Synthase)', text: 'Cytoplasmic DNA sensor that detects double-stranded DNA — including self-DNA like mitochondrial DNA fragments. Upon binding dsDNA, cGAS catalyzes synthesis of 2\'3\'-cGAMP, a second messenger that activates STING. In aged HSCs, accumulated cytoplasmic mtDNA chronically activates cGAS, driving persistent interferon signaling.' },
+  sting: { title: 'STING (Stimulator of Interferon Genes)', text: 'ER-resident adaptor protein activated by cGAMP from cGAS. Upon activation, STING traffics from ER → Golgi, recruits TBK1, and initiates two signaling cascades: (1) TBK1→IRF3→Type I interferons, and (2) TBK1→NF-κB→inflammatory cytokines. Chronic STING activation in aged HSCs drives the inflammatory programs that impair self-renewal and promote myeloid bias.' },
+  tbk1: { title: 'TBK1/IRF3 Kinase Cascade', text: 'TANK-binding kinase 1 (TBK1) is recruited to activated STING and phosphorylates IRF3 (Interferon Regulatory Factor 3). Phospho-IRF3 dimerizes and translocates to the nucleus, inducing hundreds of interferon-stimulated genes (ISGs). This is the core effector of the cGAS-STING inflammatory response in aged HSCs.' },
+  isgs: { title: 'Interferon-Stimulated Genes (ISGs)', text: 'A family of >300 genes induced by Type I interferons (IFN-α/β) via the JAK-STAT pathway. Key ISGs upregulated in aged HSCs include ISG15, IFIT1, MX1, IFITM3, and OAS1. Chronic ISG expression drives HSC exhaustion by forcing cells out of quiescence, promoting differentiation, and impairing self-renewal. BafA1 treatment reduces ISG expression by ~73%.' },
+  nfkb: { title: 'NF-κB (Nuclear Factor kappa-B)', text: 'Master transcription factor for inflammatory gene expression. STING-mediated TBK1 activation can also activate NF-κB, inducing TNF-α, IL-1β, IL-6, and CXCL10 — components of the senescence-associated secretory phenotype (SASP). NF-κB-driven inflammation in aged HSCs creates a pro-inflammatory niche that further impairs stem cell function.' },
+  tfeb: { title: 'TFEB (Transcription Factor EB)', text: 'Master regulator of lysosomal biogenesis and autophagy gene transcription. Normally sequestered in the cytoplasm by mTORC1-mediated phosphorylation. When mTOR is inhibited (e.g., by v-ATPase inhibition), TFEB translocates to the nucleus and activates >300 target genes for lysosome and autophagosome formation. TFEB activation is a key mechanism by which v-ATPase inhibition restores lysosomal homeostasis.' },
+  lysobio: { title: 'Lysosomal Biogenesis', text: 'TFEB-driven transcriptional program producing new lysosomes to replace damaged ones. Includes upregulation of LAMP proteins, cathepsins, v-ATPase subunits (at appropriate levels), and lysosomal membrane lipid synthesis. In aged HSCs, impaired lysosomal biogenesis means damaged lysosomes accumulate without replacement — a core feature of the dysfunction.' },
+  lamp2a: { title: 'LAMP2A / CMA Pathway', text: 'Lysosome-Associated Membrane Protein 2A — the rate-limiting receptor for chaperone-mediated autophagy (CMA). LAMP2A levels decline with age in HSCs, impairing selective protein quality control. The Cuervo lab (Nature 2021) showed that genetic or pharmacological restoration of CMA can rescue old HSC function by clearing damaged proteins and maintaining fatty acid oxidation.' },
+  hscexhaust: { title: 'HSC Functional Exhaustion', text: 'The terminal outcome of the lysosomal aging cascade: HSCs lose self-renewal capacity, show myeloid-biased differentiation, reduced repopulation in transplant assays, and contribute to clonal hematopoiesis of indeterminate potential (CHIP). Functionally exhausted HSCs cannot sustain balanced blood production, leading to immunosenescence and increased malignancy risk.' },
+  sasp: { title: 'SASP (Senescence-Associated Secretory Phenotype)', text: 'A pro-inflammatory secretome produced by senescent cells, including IL-6, IL-8, MCP-1, and matrix metalloproteinases. In the HSC context, SASP from exhausted HSCs and niche cells creates a toxic microenvironment that impairs neighboring stem cells — a "bystander effect" that accelerates population-level HSC aging.' },
+  apoptosis: { title: 'Apoptosis / Cell Death', text: 'Severe LMP can trigger apoptosis via cytoplasmic cathepsin-mediated Bid cleavage → mitochondrial outer membrane permeabilization → caspase cascade. While some damaged HSCs die, many persist in a dysfunctional state (not fully apoptotic), contributing to clonal expansion of impaired cells — the basis of clonal hematopoiesis.' },
+};
+
+// Node click handler
+document.querySelectorAll('.pathway-node').forEach(node => {
+  node.addEventListener('click', () => {
+    const id = node.dataset.id;
+    const data = nodeData[id];
+    if (!data) return;
+    document.querySelectorAll('.pathway-node').forEach(n => n.classList.remove('selected'));
+    node.classList.add('selected');
+    const panel = document.getElementById('nodeDetail');
+    panel.style.display = 'block';
+    document.getElementById('nodeDetailTitle').textContent = data.title;
+    document.getElementById('nodeDetailText').textContent = data.text;
+  });
+});
+
+// Filter buttons
+document.querySelectorAll('.filter-bar .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-bar .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const cat = btn.dataset.filter;
+    document.querySelectorAll('.pathway-node').forEach(node => {
+      if (cat === 'all' || node.dataset.category === cat) {
+        node.style.opacity = '1';
+      } else {
+        node.style.opacity = '0.15';
+      }
+    });
+  });
+});
+
+// ========== DYSFUNCTION ESTIMATOR ==========
+const sliders = {
+  pH: document.getElementById('sliderPH'),
+  vATP: document.getElementById('sliderVATP'),
+  LAMP: document.getElementById('sliderLAMP'),
+  mtDNA: document.getElementById('sliderMTDNA'),
+  cGAS: document.getElementById('sliderCGAS'),
+};
+const vals = {
+  pH: document.getElementById('valPH'),
+  vATP: document.getElementById('valVATP'),
+  LAMP: document.getElementById('valLAMP'),
+  mtDNA: document.getElementById('valMTDNA'),
+  cGAS: document.getElementById('valCGAS'),
+};
+
+let radarChart;
+
+function updateEstimator() {
+  const pH = sliders.pH.value / 10;
+  const vATP = +sliders.vATP.value;
+  const lamp = sliders.LAMP.value / 100;
+  const mtdna = sliders.mtDNA.value / 10;
+  const cgas = +sliders.cGAS.value;
+
+  vals.pH.textContent = pH.toFixed(1);
+  vals.vATP.textContent = vATP + '%';
+  vals.LAMP.textContent = lamp.toFixed(1);
+  vals.mtDNA.textContent = mtdna.toFixed(1) + '×';
+  vals.cGAS.textContent = cgas + '%';
+
+  // Calculate domain scores
+  const phScore = Math.max(0, Math.min(100, 100 - Math.abs(pH - 4.7) * 40));
+  const lysoIntegrity = Math.max(0, Math.min(100, (100 - vATP * 0.4) * (lamp > 0.3 ? 1 : 0.3)));
+  const metaFitness = Math.max(0, Math.min(100, 100 - (mtdna - 1) * 15 - vATP * 0.15));
+  const inflamBurden = Math.min(100, cgas * 1.05 + (mtdna - 1) * 8);
+  const repopCap = Math.max(0, Math.min(100, phScore * 0.25 + lysoIntegrity * 0.25 + metaFitness * 0.25 + (100 - inflamBurden) * 0.25));
+
+  const overallScore = Math.round((100 - repopCap) * 0.6 + inflamBurden * 0.4);
+
+  const scoreEl = document.getElementById('dysfunctionScore');
+  const labelEl = document.getElementById('dysfunctionLabel');
+  scoreEl.textContent = overallScore;
+
+  let color, label;
+  if (overallScore < 25) { color = '#3D7A4A'; label = 'Healthy'; }
+  else if (overallScore < 50) { color = '#9A7B2E'; label = 'Mild Dysfunction'; }
+  else if (overallScore < 75) { color = '#B8443A'; label = 'Moderate Dysfunction'; }
+  else { color = '#8B2020'; label = 'Severe Dysfunction'; }
+  scoreEl.style.color = color;
+  labelEl.style.color = color;
+  labelEl.textContent = label;
+
+  // Update bars
+  document.getElementById('barLyso').textContent = Math.round(lysoIntegrity) + '%';
+  document.getElementById('barLysoFill').style.width = lysoIntegrity + '%';
+  document.getElementById('barMeta').textContent = Math.round(metaFitness) + '%';
+  document.getElementById('barMetaFill').style.width = metaFitness + '%';
+  document.getElementById('barInflam').textContent = Math.round(inflamBurden) + '%';
+  document.getElementById('barInflamFill').style.width = inflamBurden + '%';
+  document.getElementById('barRepop').textContent = Math.round(repopCap) + '%';
+  document.getElementById('barRepopFill').style.width = repopCap + '%';
+
+  // Update radar
+  if (radarChart) radarChart.destroy();
+  radarChart = new Chart(document.getElementById('chartRadar'), {
+    type: 'radar',
+    data: {
+      labels: ['pH Balance', 'Membrane\nIntegrity', 'Metabolic\nFitness', 'Inflammatory\nBurden (inv.)', 'Repopulation\nCapacity'],
+      datasets: [{
+        label: 'Current Profile',
+        data: [phScore, lysoIntegrity, metaFitness, 100 - inflamBurden, repopCap],
+        borderColor: C.purple,
+        backgroundColor: C.purpleLight,
+        pointRadius: 4,
+        pointBackgroundColor: C.purple,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { r: { beginAtZero: true, max: 100, ticks: { font: { family: 'Jost', size: 9 }, stepSize: 25 }, pointLabels: { font: { family: 'Jost', size: 10 } } } }
+    }
+  });
+}
+
+// Slider events
+Object.values(sliders).forEach(s => s.addEventListener('input', updateEstimator));
+
+// Presets
+const presets = {
+  young: { pH: 47, vATP: 0, LAMP: 100, mtDNA: 10, cGAS: 10 },
+  midage: { pH: 42, vATP: 60, LAMP: 70, mtDNA: 30, cGAS: 35 },
+  old: { pH: 35, vATP: 150, LAMP: 30, mtDNA: 65, cGAS: 80 },
+  treated: { pH: 46, vATP: 15, LAMP: 85, mtDNA: 15, cGAS: 15 },
+};
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const p = presets[btn.dataset.preset];
+    sliders.pH.value = p.pH;
+    sliders.vATP.value = p.vATP;
+    sliders.LAMP.value = p.LAMP;
+    sliders.mtDNA.value = p.mtDNA;
+    sliders.cGAS.value = p.cGAS;
+    updateEstimator();
+  });
+});
+
+// Initialize
+updateEstimator();
+</script>
+</body>
+</html>
